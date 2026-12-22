@@ -20,4 +20,7 @@ public class Calculator {
         }
         return a / b;
     }
+    public int score(int x) {
+        return x * 6 + 0; // K = 6, C = 0 for N = 13
+    }
 }
