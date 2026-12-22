@@ -29,6 +29,7 @@ public class App {
         server.createContext("/divide", ex -> calc(ex, "divide"));
         server.createContext("/metrics", App::metrics);
         // TODO (R1): add the /score endpoint with your personal formula
+        server.createContext("/score", App::score);
 
         server.start();
         System.out.println("ShopCalc running on port 8080");
@@ -51,7 +52,21 @@ public class App {
             send(ex, path, 400, "Error: " + e.getMessage() + "\n");
         }
     }
-
+private static void score(HttpExchange ex) throws IOException {
+        try {
+            Map<String, String> q = query(ex.getRequestURI().getRawQuery());
+            String xVal = q.get("x");
+            if (xVal == null || xVal.isBlank()) {
+                send(ex, "/score", 400, "Error: missing parameter x\n");
+                return;
+            }
+            int x = Integer.parseInt(xVal);
+            int r = CALC.score(x);
+            send(ex, "/score", 200, r + "\n");
+        } catch (NumberFormatException e) {
+            send(ex, "/score", 400, "Error: x must be an integer\n");
+        }
+    }
     /** Prometheus text format: one counter per endpoint. */
     private static void metrics(HttpExchange ex) throws IOException {
         StringBuilder sb = new StringBuilder();
